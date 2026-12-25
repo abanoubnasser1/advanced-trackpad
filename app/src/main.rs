@@ -21,7 +21,6 @@ use std::time::{Duration, Instant};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder, Wry};
-use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_dialog::DialogExt;
 
 struct App {
@@ -62,16 +61,13 @@ fn apply(app: &AppHandle, mut c: Config) -> Result<(), String> {
 fn snapshot(app: AppHandle, s: State<App>) -> Snapshot {
     Snapshot {
         config: s.cfg.read().unwrap().clone(), defaults: Config::default(), pad: s.pad.lock().unwrap().clone(),
-        autostart: app.autolaunch().is_enabled().unwrap_or(false), version: app.package_info().version.to_string(), update: update::status(&app),
+        autostart: setup::startup(), version: app.package_info().version.to_string(), update: update::status(&app),
     }
 }
 #[tauri::command]
 fn set_config(app: AppHandle, config: Config) -> Result<(), String> { apply(&app, config) }
 #[tauri::command]
-fn set_autostart(app: AppHandle, on: bool) -> Result<(), String> {
-    let a = app.autolaunch();
-    if on { a.enable() } else { a.disable() }.map_err(|e| e.to_string())
-}
+fn set_autostart(on: bool) -> Result<(), String> { setup::set_startup(on) }
 #[tauri::command]
 fn open_apps() -> Vec<String> { system::open_apps() }
 #[tauri::command]
@@ -227,7 +223,6 @@ fn main() {
     if mode != setup::Mode::App { return run_setup() }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| settings(app)))
-        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--quiet"])))
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             snapshot, set_config, set_autostart, open_apps, try_action, open_link, pick_program, export_config, read_import,
@@ -271,9 +266,6 @@ fn main() {
             let _ = ready.send(());
             app.manage(update::Updates::default());
             update::start(app.handle().clone());
-            // Setup's "start with Windows" choice.
-            if setup::arg("--startup-on") { let _ = app.autolaunch().enable(); }
-            if setup::arg("--startup-off") { let _ = app.autolaunch().disable(); }
 
             if !setup::arg("--quiet") || (first_run && !setup::arg("--installed")) { settings(app.handle()) }
             Ok(())

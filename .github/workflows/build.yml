@@ -43,6 +43,17 @@ jobs:
           path: |
             Advanced-Trackpad-Setup-*.exe
             *.png
+      # For looking at the windows from a place that can read logs but not artifacts.
+      - name: Print the screenshots
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Get-ChildItem *.png | ForEach-Object {
+            $m = New-Object System.IO.MemoryStream
+            [System.Drawing.Image]::FromFile($_.FullName).Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
+            "SHOT $($_.BaseName) $([Convert]::ToBase64String($m.ToArray()))"
+          }
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
