@@ -89,14 +89,9 @@ Check 'installs again' ((Run $setup '--silent') -eq 0)
 Start-Sleep 5
 $kept = App
 $dir = Split-Path $exe
-$rule = New-CIPolicyRule -FilePathRule "$dir\*.new" -Deny
-Merge-CIPolicy -PolicyPaths "$env:windir\schemas\CodeIntegrity\ExamplePolicies\AllowAll.xml" -Rules $rule -OutputFilePath "$pwd\block.xml" | Out-Null
-$id = Set-CIPolicyIdInfo -FilePath "$pwd\block.xml" -ResetPolicyID -PolicyName 'Block test'
-$id = [regex]::Match("$id", '\{[0-9A-Fa-f-]+\}').Value
-Set-RuleOption -FilePath "$pwd\block.xml" -Option 3 -Delete
-foreach ($o in 6, 11, 16, 18) { Set-RuleOption -FilePath "$pwd\block.xml" -Option $o }
-ConvertFrom-CIPolicy -XmlFilePath "$pwd\block.xml" -BinaryFilePath "$pwd\$id.cip" | Out-Null
-CiTool --update-policy "$pwd\$id.cip" -json | Out-Null
+$id = powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\block.ps1" "$dir\*.new" "$pwd" | Select-Object -Last 1
+if (-not (Test-Path "$pwd\$id.cip")) { throw "The rule wasn't made: $id" }
+CiTool --update-policy "$pwd\$id.cip" -json
 Start-Sleep 5
 try {
   Check 'a blocked update says so' ((Run $setup '--silent --update') -eq 4551)
