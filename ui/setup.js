@@ -3,6 +3,7 @@ const q = new URLSearchParams(location.search), $ = (s) => document.querySelecto
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const call = window.__TAURI__ ? window.__TAURI__.core.invoke : async (n) => {
   if (n === "setup_info") return { remove: q.has("remove"), version: "1.1.0", installed: q.has("update") ? "1.0.0" : null, desktop: true, startup: true };
+  if (q.has("blocked") && n === "setup_install") throw "An Application Control policy has blocked this file. (os error 4551)";
   if (q.has("fail") && /install|remove/.test(n)) throw "Access is denied. (os error 5)";
 };
 Object.assign(STRINGS, {
@@ -33,7 +34,7 @@ function view() {
 function render(focus) {
   const [title, text, opts = "", acts = "", foot = ""] = view();
   document.body.dataset.s = state;
-  $("#title").innerHTML = t(title, { v: info.version }); $("#text").innerHTML = text; $("#text").className = state === "fail" ? "err" : ""; if (state === "fail") $("#text").textContent = error;
+  $("#title").innerHTML = t(title, { v: info.version }); $("#text").innerHTML = text; $("#text").className = state === "fail" ? "err" : ""; if (state === "fail") $("#text").textContent = /4551/.test(error) ? t("blocked") : error;
   $("#opts").innerHTML = opts; $("#acts").innerHTML = acts; $("#foot").innerHTML = foot;
   $("#lang").textContent = LANG === "ar" ? "English" : "العربية"; $("#lang").lang = LANG === "ar" ? "en" : "ar"; $("#x").setAttribute("aria-label", t("s_close"));
   for (const [s, k] of [["t", "seek"], ["r", "volume"], ["b", "tracks"], ["l", "brightness"]]) $(".names ." + s).textContent = t("c_" + k);

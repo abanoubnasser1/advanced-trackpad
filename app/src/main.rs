@@ -217,13 +217,15 @@ fn run_setup() {
 }
 
 fn main() {
+    // Setup asks its fresh copy to start and stop, to see whether Windows allows it.
+    if setup::arg("--probe") { return }
     let mode = setup::mode();
     if mode != setup::Mode::App && setup::arg("--silent") {
         let r = match mode {
             setup::Mode::Install => setup::install((!setup::arg("--update")).then_some((true, true)), setup::arg("--open")),
             _ => setup::remove(false).map(|_| setup::delete_self_on_exit()),
         };
-        std::process::exit(r.is_err() as i32);
+        std::process::exit(setup::exit_code(&r));
     }
     if !setup::has_webview() { return }
     if mode != setup::Mode::App { return run_setup() }
