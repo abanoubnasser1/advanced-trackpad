@@ -19,13 +19,13 @@ Turns the edges and corners of a Windows touchpad into controls. Slide the right
 
 ## Requirements
 
-Windows 10 or 11, 64-bit, and a [Precision Touchpad](https://support.microsoft.com/windows/touch-gestures-for-windows-a9d28305-4818-a5df-4e2b-e5590f850741). It was made for the Dell Precision 5550. The installer isn't code-signed, so Windows may show a SmartScreen warning.
+A laptop with 64-bit Windows 10 or 11, from any maker. The touchpad has to be the kind that tells Windows where each finger is, which Microsoft calls a [Precision Touchpad](https://support.microsoft.com/windows/touch-gestures-for-windows-a9d28305-4818-a5df-4e2b-e5590f850741). Most laptops from the last several years have one. If yours doesn't, the app says so; a newer touchpad driver from the laptop's maker may fix it. The installer isn't code-signed, so Windows may show a SmartScreen warning.
 
 ## Good to know
 
 - Windows has its own three and four finger gestures. Set them to *Nothing* in Settings > Bluetooth & devices > Touchpad before giving those fingers a job here.
 - Gestures can't act on programs running as administrator unless Advanced Trackpad does too. That's a Windows rule.
-- The keyboard backlight isn't supported: Windows has no standard way for a program to set it on a Dell.
+- The keyboard backlight isn't supported: Windows has no standard way for a program to set it.
 - Settings live in `%APPDATA%\com.abanoubnasser.advanced-trackpad\settings.json`. The only thing it goes online for is asking GitHub whether there is a new version, which you can switch off under General.
 
 ## Building

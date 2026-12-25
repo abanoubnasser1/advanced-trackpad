@@ -66,7 +66,7 @@ function gestures() {
       ${cfg.profiles.map((p, i) => `<button class="chip" data-prof="${i}" aria-pressed="${profile === i}">${esc(p.name)}</button>`).join("")}
       <button class="chip" data-go="addapp">+ ${t("add_app")}</button>${profile >= 0 ? `<button class="chip" data-go="editapp">${t("edit_app")}</button>` : ""}
       <span class="spring"></span><span class="held"><span class="dim">${t("held")}</span><span class="seg" dir="ltr">${MODS.map((m) => `<button data-layer="${m}" aria-pressed="${layer === m}">${m ? modName(m) : t("nothing_held")}</button>`).join("")}</span></span></div>
-    <div class="padwrap"><div class="pad" id="pad" style="--ar:${S.pad.found ? S.pad.w / S.pad.h : 1.67}">${EDGES.map(edge).join("")}${CORNERS.map(corner).join("")}<div class="hint" dir="auto">${t("hint")}</div></div></div>
+    <div class="padwrap"><div class="pad" id="pad" style="--ar:${S.pad.found ? S.pad.w / S.pad.h : 1.67}">${EDGES.map(edge).join("")}${CORNERS.map(corner).join("")}<div class="hint" dir="auto">${t(S.pad.found ? "hint" : "nopad_why")}</div></div></div>
     <div class="multi">${[3, 4, 5].map(multi).join("")}</div></section>
     <aside class="insp" data-glass="34,70,9">${paused ? `<p>${t("prof_paused")}</p>` : inspector()}</aside></div>`;
 }
