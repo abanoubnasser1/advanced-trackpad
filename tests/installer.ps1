@@ -84,9 +84,10 @@ foreach ($n in 1, 2) {
   Check "and goes away by itself ($n)" (Overlay $false)
 }
 # Changing how it looks shows it straight away. Halfway along the transparency slider:
-# (These two sit at a fixed distance from the middle, and a small screen makes the window narrower.)
+# (It sits at a fixed distance from the middle, and a small screen makes the window narrower. The tabs are pushed
+# left by the "not supported" message this PC gets, so they're measured from the right.)
 $r = [int[]]::new(4); $null = [U.W]::GetClientRect($h, $r); $mid = [int]($r[2] / 2)
-Click $h ($mid - 25) 33
+Click $h 550 33
 $json = "$env:APPDATA\com.abanoubnasser.advanced-trackpad\settings.json"
 $bad = @()
 foreach ($to in @(163, 0.4), @(123, 0.6), @(203, 0.2), @(163, 0.4)) {
