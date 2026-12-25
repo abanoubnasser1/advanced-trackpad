@@ -5,7 +5,7 @@ const backend = (() => {
   const slide = (control) => ({ type: "slide", control, speed: 1, invert: false });
   const defaults = {
     enabled: true, auto_update: true, language: "", tuning: { edge_mm: { left: 7, right: 7, top: 7, bottom: 7 }, corner_mm: 14, activate_mm: 2.5, double_tap_ms: 300, hold_ms: 550, freeze_pointer: true },
-    hud: { show: true, position: "bottom", scale: 1, accent: "#ffffff", tick: 0 }, profiles: [],
+    hud: { show: true, position: "bottom", scale: 1, accent: "#ffffff", tick: 0, transparency: 0 }, profiles: [],
     bindings: { "edge.right": slide("volume"), "edge.left": slide("brightness"), "edge.top": slide("seek"), "edge.bottom": slide("tracks"), "edge.right+ctrl": slide("app_volume"),
       "corner.tr.double": { type: "tap", action: { do: "system", name: "mute" } } },
   };

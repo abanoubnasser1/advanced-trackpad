@@ -19,6 +19,8 @@ pub enum Hud {
     Step { control: Control, dir: i32 },
     Toggle { name: String, on: bool },
     Error { text: String },
+    /// Its settings changed: show how it looks now.
+    Preview,
 }
 #[derive(Clone, Serialize)]
 pub struct Finger { pub id: u32, pub x: f32, pub y: f32 }

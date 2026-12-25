@@ -28,6 +28,7 @@ struct App {
     pad: Mutex<PadInfo>,
     engine: Engine,
     toggle: CheckMenuItem<Wry>,
+    ui: Arc<Ui>,
 }
 
 #[derive(Serialize)]
@@ -51,8 +52,11 @@ fn apply(app: &AppHandle, mut c: Config) -> Result<(), String> {
     c.sanitise();
     save(&s.path, &c)?;
     let _ = s.toggle.set_checked(c.enabled);
-    *s.cfg.write().unwrap() = c.clone();
+    let old = std::mem::replace(&mut *s.cfg.write().unwrap(), c.clone());
+    let new_look = old.hud != c.hud;
     let _ = app.emit("config", c);
+    // Not on this thread: it can be the one the overlay's window belongs to, and would wait for itself.
+    if new_look { let ui = s.ui.clone(); std::thread::spawn(move || ui.hud(Hud::Preview)); }
     Ok(())
 }
 
@@ -133,12 +137,14 @@ impl Listener for Ui {
         let scroll = matches!(h, Hud::Step { control: Control::ScrollV | Control::ScrollH, .. });
         if !show || scroll { return }
         let Some(w) = self.app.get_webview_window("hud") else { return };
+        let preview = matches!(h, Hud::Preview);
         let _ = w.emit("hud", h);
         let mut until = self.hud_until.lock().unwrap();
         let was = until.replace(Instant::now() + Duration::from_millis(1400));
         // Already up: it only had to be given more time.
-        if was.is_some() { return }
+        if was.is_some() && !preview { return }
         place_hud(&w, &position, scale);
+        if was.is_some() { return }
         let until = self.hud_until.clone();
         std::thread::spawn(move || loop {
             let mut due = until.lock().unwrap();
@@ -283,8 +289,8 @@ fn main() {
             let ui = Arc::new(Ui { app: app.handle().clone(), hud_until: Arc::default(), last_touch: Mutex::new(Instant::now()) });
             // The engine reports to App straight away, so App has to be in place before its threads look for it.
             let (ready, wait) = std::sync::mpsc::channel::<()>();
-            let engine = Engine::start(cfg.clone(), ui, wait);
-            app.manage(App { cfg, path, pad: Mutex::default(), engine, toggle: toggle_item });
+            let engine = Engine::start(cfg.clone(), ui.clone(), wait);
+            app.manage(App { cfg, path, pad: Mutex::default(), engine, toggle: toggle_item, ui });
             let _ = ready.send(());
             app.manage(update::Updates::default());
             update::start(app.handle().clone());

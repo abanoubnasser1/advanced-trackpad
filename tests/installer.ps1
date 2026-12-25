@@ -83,6 +83,13 @@ foreach ($n in 1, 2) {
   Check "the overlay shows ($n)" (Overlay $true)
   Check "and goes away by itself ($n)" (Overlay $false)
 }
+# Changing how it looks shows it straight away. Halfway along the transparency slider:
+Click $h 515 33
+Click $h 377 292 0
+Check 'changing the transparency shows the overlay' (Overlay $true)
+Check 'and it goes away again' (Overlay $false)
+$clear = (Get-Content "$env:APPDATA\com.abanoubnasser.advanced-trackpad\settings.json" -Raw | ConvertFrom-Json).hud.transparency
+Check "the transparency is saved ($clear)" ($clear -gt 0.3 -and $clear -lt 0.5)
 Click $h 73 32
 Check 'its own minimize button works' ([U.W]::IsIconic($h))
 Start-Process $exe; Start-Sleep 3
