@@ -107,6 +107,9 @@ fn install_update(app: AppHandle) -> Result<(), String> { update::install(&app, 
 
 #[tauri::command]
 fn setup_info() -> setup::Info { setup::info() }
+/// The page calls this once it has drawn itself. Until then the window would only be a black box.
+#[tauri::command]
+fn setup_ready(window: tauri::WebviewWindow) { let _ = window.show(); let _ = window.set_focus(); }
 #[tauri::command(async)]
 fn setup_install(desktop: bool, startup: bool) -> Result<(), String> { setup::install(Some((desktop, startup)), false) }
 #[tauri::command(async)]
@@ -200,11 +203,13 @@ fn settings(app: &AppHandle) {
 /// The setup window, which is also the one that removes the program.
 fn run_setup() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![setup_info, setup_install, setup_remove, setup_close, open_link])
+        .invoke_handler(tauri::generate_handler![setup_info, setup_ready, setup_install, setup_remove, setup_close, open_link])
         .setup(|app| {
-            WebviewWindowBuilder::new(app, "setup", WebviewUrl::App("setup.html".into())).additional_browser_args(BROWSER_ARGS).data_directory(setup::scratch())
+            let w = WebviewWindowBuilder::new(app, "setup", WebviewUrl::App("setup.html".into())).additional_browser_args(BROWSER_ARGS).data_directory(setup::scratch())
                 .title("Advanced Trackpad setup").inner_size(760.0, 500.0).resizable(false).maximizable(false).decorations(false).shadow(true)
-                .background_color(tauri::window::Color(0, 0, 0, 255)).center().build()?;
+                .background_color(tauri::window::Color(0, 0, 0, 255)).center().visible(false).build()?;
+            // If the page never gets that far, show the window anyway rather than leave someone waiting for nothing.
+            std::thread::spawn(move || { std::thread::sleep(Duration::from_secs(45)); let _ = w.show(); });
             Ok(())
         })
         .run(tauri::generate_context!()).expect("The setup window couldn't open");

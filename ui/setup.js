@@ -81,4 +81,4 @@ addEventListener("keydown", (e) => { document.body.classList.add("keys"); if (e.
   addEventListener("resize", wake); wake();
 })();
 
-call("setup_info").then((i) => { info = i; picks.desktop = i.desktop; picks.startup = i.startup; setLang(q.get("lang") || ""); render(true); });
+call("setup_info").then((i) => { info = i; picks.desktop = i.desktop; picks.startup = i.startup; setLang(q.get("lang") || ""); render(true); document.fonts.ready.then(() => { render(true); call("setup_ready"); }); });
