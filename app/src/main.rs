@@ -15,7 +15,6 @@ use engine::{Engine, Finger, Hud, Listener, PadInfo};
 use trackpad_core::config::{Action, Config, Control};
 use serde::Serialize;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
@@ -121,7 +120,8 @@ fn setup_close(app: AppHandle, open: bool, removed: bool) {
     app.exit(0);
 }
 
-struct Ui { app: AppHandle, shown: Arc<AtomicU64>, last_touch: Mutex<Instant> }
+/// `hud_until`: when the overlay is due to go. None while it's hidden.
+struct Ui { app: AppHandle, hud_until: Arc<Mutex<Option<Instant>>>, last_touch: Mutex<Instant> }
 impl Listener for Ui {
     fn hud(&self, h: Hud) {
         let (show, position, scale) = {
@@ -134,12 +134,18 @@ impl Listener for Ui {
         if !show || scroll { return }
         let Some(w) = self.app.get_webview_window("hud") else { return };
         let _ = w.emit("hud", h);
-        let turn = self.shown.fetch_add(1, Relaxed) + 1;
+        let mut until = self.hud_until.lock().unwrap();
+        let was = until.replace(Instant::now() + Duration::from_millis(1400));
+        // Already up: it only had to be given more time.
+        if was.is_some() { return }
         place_hud(&w, &position, scale);
-        let shown = self.shown.clone();
-        std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(1400));
-            if shown.load(Relaxed) == turn { let _ = w.hide(); }
+        let until = self.hud_until.clone();
+        std::thread::spawn(move || loop {
+            let mut due = until.lock().unwrap();
+            let left = due.map_or(Duration::ZERO, |t| t.saturating_duration_since(Instant::now()));
+            if left.is_zero() { hide_hud(&w); *due = None; return }
+            drop(due);
+            std::thread::sleep(left);
         });
     }
     fn touch(&self, fingers: Vec<Finger>) {
@@ -183,6 +189,12 @@ fn place_hud(w: &tauri::WebviewWindow, position: &str, scale: f32) {
         let _ = w.set_position(tauri::PhysicalPosition::new(o.x + x as i32, o.y + y as i32));
     }
     if let Ok(h) = w.hwnd() { unsafe { let _ = ShowWindow(windows::Win32::Foundation::HWND(h.0 as _), SW_SHOWNOACTIVATE); } }
+}
+
+/// Not `w.hide()`: Tauri didn't show this window itself, takes it for hidden already, and would do nothing.
+fn hide_hud(w: &tauri::WebviewWindow) {
+    use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE};
+    if let Ok(h) = w.hwnd() { unsafe { let _ = ShowWindow(windows::Win32::Foundation::HWND(h.0 as _), SW_HIDE); } }
 }
 
 fn settings(app: &AppHandle) {
@@ -268,7 +280,7 @@ fn main() {
                 .always_on_top(true).skip_taskbar(true).focused(false).focusable(false).visible(false).build()?;
             let _ = hud.set_ignore_cursor_events(true);
 
-            let ui = Arc::new(Ui { app: app.handle().clone(), shown: Arc::default(), last_touch: Mutex::new(Instant::now()) });
+            let ui = Arc::new(Ui { app: app.handle().clone(), hud_until: Arc::default(), last_touch: Mutex::new(Instant::now()) });
             // The engine reports to App straight away, so App has to be in place before its threads look for it.
             let (ready, wait) = std::sync::mpsc::channel::<()>();
             let engine = Engine::start(cfg.clone(), ui, wait);

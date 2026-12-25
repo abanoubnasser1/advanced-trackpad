@@ -60,16 +60,29 @@ Add-Type -Namespace U -Name W -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, int[] r);
 [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, int[] p);
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+[DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(IntPtr c, string t);
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e);
 '@
 # Clicks inside the window, measured from its top right corner.
-function Click($h, $right, $down) {
+function Click($h, $right, $down, $after = 2) {
   $r = [int[]]::new(4); $p = [int[]]::new(2); $null = [U.W]::GetClientRect($h, $r); $null = [U.W]::ClientToScreen($h, $p)
   $null = [U.W]::SetCursorPos($p[0] + $r[2] - $right, $p[1] + $down); Start-Sleep -Milliseconds 300
-  [U.W]::mouse_event(2, 0, 0, 0, 0); [U.W]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2
+  [U.W]::mouse_event(2, 0, 0, 0, 0); [U.W]::mouse_event(4, 0, 0, 0, 0); Start-Sleep $after
 }
 $h = (Titled 'Advanced Trackpad').MainWindowHandle
+# The overlay, twice: it once stayed on the screen for good, and could also fail to come back.
+$o = [U.W]::FindWindow([IntPtr]::Zero, 'Advanced Trackpad overlay')
+function Overlay($up) { foreach ($i in 1..50) { if ([U.W]::IsWindowVisible($o) -eq $up) { return $true }; Start-Sleep -Milliseconds 100 }; $false }
+Check 'the overlay starts hidden' ($o -ne [IntPtr]::Zero -and -not [U.W]::IsWindowVisible($o))
+Click $h 475 253
+foreach ($n in 1, 2) {
+  # "Try it" acts after a moment, so watch for it from the click on.
+  Click $h 203 342 0
+  Check "the overlay shows ($n)" (Overlay $true)
+  Check "and goes away by itself ($n)" (Overlay $false)
+}
 Click $h 73 32
 Check 'its own minimize button works' ([U.W]::IsIconic($h))
 Start-Process $exe; Start-Sleep 3

@@ -11,7 +11,7 @@ use trackpad_core::version::newer;
 
 const LATEST: &str = "https://api.github.com/repos/abanoubnasser1/advanced-trackpad/releases/latest";
 const FILES: &str = "https://github.com/abanoubnasser1/advanced-trackpad/releases/download/";
-const EVERY: Duration = Duration::from_secs(6 * 3600);
+const EVERY: Duration = Duration::from_secs(3600);
 /// Sooner after a failure: the PC may just have been offline.
 const RETRY: Duration = Duration::from_secs(600);
 const AWAY: Duration = Duration::from_secs(120);

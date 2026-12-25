@@ -114,10 +114,11 @@ impl Pad {
             if self.seen >= self.expected { break }
             self.seen += 1;
             let on = self.pressed(report, DIGITIZER, link);
-            if !on.contains(&TIP) || (self.has_confidence && !on.contains(&CONFIDENCE)) { continue }
+            if !on.contains(&TIP) { continue }
+            let sure = !self.has_confidence || on.contains(&CONFIDENCE);
             let (Some(id), Some(x), Some(y)) = (self.value(report, DIGITIZER, link, CONTACT_ID),
                 self.value(report, GENERIC, link, X), self.value(report, GENERIC, link, Y)) else { continue };
-            self.contacts.push(Contact { id, x: self.x.mm(x), y: self.y.mm(y) });
+            self.contacts.push(Contact { id, x: self.x.mm(x), y: self.y.mm(y), sure });
         }
         if self.seen < self.expected { return None }
         let button = !self.pressed(report, 0x09, 0).is_empty();
