@@ -1,0 +1,1 @@
+{ "identifier": "setup", "windows": ["setup"], "permissions": ["core:default", "core:window:allow-start-dragging"] }

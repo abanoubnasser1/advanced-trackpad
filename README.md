@@ -26,7 +26,7 @@ Windows 10 or 11, 64-bit, and a [Precision Touchpad](https://support.microsoft.c
 - Windows has its own three and four finger gestures. Set them to *Nothing* in Settings > Bluetooth & devices > Touchpad before giving those fingers a job here.
 - Gestures can't act on programs running as administrator unless Advanced Trackpad does too. That's a Windows rule.
 - The keyboard backlight isn't supported: Windows has no standard way for a program to set it on a Dell.
-- Settings live in `%APPDATA%\com.abanoubnasser.advanced-trackpad\settings.json`. Nothing is sent anywhere.
+- Settings live in `%APPDATA%\com.abanoubnasser.advanced-trackpad\settings.json`. The only thing it goes online for is asking GitHub whether there is a new version, which you can switch off under General.
 
 ## Building
 
@@ -34,6 +34,12 @@ Windows 10 or 11, 64-bit, and a [Precision Touchpad](https://support.microsoft.c
 cargo test --workspace
 cd app && npx @tauri-apps/cli@2 build
 ```
+
+The built `advanced-trackpad.exe` is also its own installer: rename it to anything with "setup" in it and it shows the setup window. `--silent` installs without one, and `--uninstall` removes it.
+
+## Releasing
+
+Publish a release on GitHub with a new tag such as `v1.1.0`. The build takes its version from the tag and adds the setup file to the release, and installed copies update themselves from there.
 
 `core` holds the gesture recogniser and settings and runs anywhere. `app` is the Windows side. `ui` is plain HTML that also opens in a browser with made-up data.
 

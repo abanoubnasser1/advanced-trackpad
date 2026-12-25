@@ -1,0 +1,25 @@
+/* The window is the touchpad: its own edges are the ones that light up. */
+body{background:radial-gradient(90% 62% at 26% 112%,#2f49bd,transparent),radial-gradient(70% 55% at 88% 108%,#5a4fa6,transparent),#000;position:relative}
+#dots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:44px 110px;overflow:visible}
+h1{font-size:44px;font-weight:300;line-height:1.12;letter-spacing:-.02em}#title,body:not(.keys) :focus-visible{outline:0}[lang=ar] h1{letter-spacing:0}
+#text{margin-top:12px;font-size:16px;line-height:1.55;color:var(--dim);max-width:46ch;text-wrap:balance}#text.err{user-select:text;color:#ffb4a5;word-break:break-word}
+#opts:empty,#acts:empty,#foot:empty{display:none}
+#opts{margin-top:28px;width:340px;background:#7d8ad02b;box-shadow:var(--rim);border-radius:26px;corner-shape:squircle;padding:4px 18px}
+#opts label{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;font-size:15px;text-align:start;cursor:pointer}#opts label+label{border-top:1px solid #ffffff14}
+#acts{margin-top:28px;display:flex;gap:10px}
+#acts button{padding:13px 26px;border-radius:30px;font-size:16px;background:var(--glass2);box-shadow:var(--rim);white-space:nowrap}#acts button:hover{filter:brightness(1.2)}
+#acts .main{background:var(--g);box-shadow:inset 0 0 0 1px #5d78f0,inset 0 1px 0 #93a8ff,0 12px 44px -10px #3b58e0;color:#fff}
+#foot{margin-top:22px;font-size:14px;color:var(--dim)}#foot button{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+#x,#lang{position:absolute;z-index:3;top:24px;height:34px;border-radius:17px;color:var(--dim)}#x{right:26px;width:34px;display:grid;place-items:center}#x svg{width:11px;fill:none;stroke:currentColor;stroke-width:1.4}
+#lang{left:26px;padding:0 14px;font-size:14px}#x:hover,#lang:hover{background:var(--glass2);color:#fff}
+.lights i{position:absolute;border-radius:3px;background:#f4f5ff;box-shadow:0 0 22px 4px #8fa4ff;opacity:.28;transition:opacity .5s,scale .5s}
+.lights .t,.lights .b{height:3px;left:34%;right:34%}.lights .l,.lights .r{width:3px;top:32%;bottom:32%}
+.lights .t{top:9px}.lights .b{bottom:9px}.lights .l{left:9px}.lights .r{right:9px}
+.names span{position:absolute;color:var(--ink);font-size:14px;opacity:0;transition:opacity .5s .2s;white-space:nowrap}
+.names .t,.names .b{left:50%;translate:-50% 0}.names .t{top:24px}.names .b{bottom:24px}.names .l,.names .r{top:50%;translate:0 -50%}.names .l{left:26px}.names .r{right:26px}
+[data-s=done] .names span,[data-s=done] .lights i{opacity:1}[data-s=busy] .lights i{opacity:0}
+#rim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+#rim rect{width:calc(100% - 18px);height:calc(100% - 18px);fill:none;stroke:#f4f5ff;stroke-width:3;stroke-linecap:round;stroke-dasharray:22 78;filter:drop-shadow(0 0 7px #8fa4ff) drop-shadow(0 0 16px #6f8cff)}
+[data-s=busy] #rim{opacity:1}[data-s=busy] #rim rect{animation:lap 1.5s linear infinite}@keyframes lap{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){[data-s=busy] #rim rect{animation-duration:6s}*{transition:none!important}}

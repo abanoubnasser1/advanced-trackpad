@@ -47,6 +47,8 @@ const STRINGS = {
   reset: ["Start over", "ابدأ من الأول"], reset_d: ["Puts every setting back to how it came", "بيرجّع كل الإعدادات زي أول مرة"], reset_b: ["Reset", "رجّع"],
   reset_q: ["Reset every setting?", "ترجّع كل الإعدادات؟"], reset_q2: ["Your gestures and app profiles will be deleted.", "حركاتك وإعدادات البرامج هتتمسح."], cancel: ["Cancel", "إلغاء"],
   imp_q: ["Use these settings?", "تستخدم الإعدادات دي؟"], imp_q2: ["They replace what you have now.", "هتحل محل إعداداتك الحالية."], imp_cmd: ["This file can run programs or commands. Check that you trust where it came from:", "الملف ده يقدر يشغّل برامج أو أوامر. اتأكد إنك واثق في مصدره:"],
+  up_auto: ["Update automatically", "يحدّث نفسه لوحده"], up_auto_d: ["New versions go in while you're away from the PC", "النسخة الجديدة بتتركّب وإنت سايب الجهاز"], up: ["Updates", "التحديثات"], up_check: ["Check now", "شوف دلوقتي"], up_install: ["Install", "ركّبها"],
+  up_checking: ["Checking…", "بيشوف…"], up_current: ["You have the latest version", "معاك آخر نسخة"], up_ready: ["{v} is ready to install", "النسخة {v} جاهزة"], up_installing: ["Installing {v}…", "بيركّب {v}…"], up_failed: ["Couldn't check: ", "معرفش يشوف: "],
   about: ["Version", "الإصدار"], source: ["Source on GitHub", "الكود على GitHub"],
   prof_new: ["Settings for an app", "إعدادات لبرنامج"], prof_name: ["Name", "الاسم"], prof_apps: ["Apps open now", "البرامج المفتوحة دلوقتي"], prof_more: ["Other program files, separated by commas", "ملفات برامج تانية، بينهم فاصلة"],
   prof_pause: ["Turn all gestures off in this app", "أوقف كل الحركات في البرنامج ده"], save: ["Save", "حفظ"], del: ["Delete", "امسح"], need_app: ["Choose at least one app", "اختار برنامج واحد على الأقل"],

@@ -6,8 +6,10 @@ mod engine;
 mod hook;
 mod keys;
 mod levels;
+mod setup;
 mod system;
 mod touchpad;
+mod update;
 
 use engine::{Engine, Finger, Hud, Listener, PadInfo};
 use trackpad_core::config::{Action, Config, Control};
@@ -31,7 +33,7 @@ struct App {
 }
 
 #[derive(Serialize)]
-struct Snapshot { config: Config, defaults: Config, pad: PadInfo, autostart: bool, version: String }
+struct Snapshot { config: Config, defaults: Config, pad: PadInfo, autostart: bool, version: String, update: update::Status }
 
 /// Written to a second file first, so a crash half-way can't lose the settings.
 fn save(path: &PathBuf, c: &Config) -> Result<(), String> {
@@ -60,7 +62,7 @@ fn apply(app: &AppHandle, mut c: Config) -> Result<(), String> {
 fn snapshot(app: AppHandle, s: State<App>) -> Snapshot {
     Snapshot {
         config: s.cfg.read().unwrap().clone(), defaults: Config::default(), pad: s.pad.lock().unwrap().clone(),
-        autostart: app.autolaunch().is_enabled().unwrap_or(false), version: app.package_info().version.to_string(),
+        autostart: app.autolaunch().is_enabled().unwrap_or(false), version: app.package_info().version.to_string(), update: update::status(&app),
     }
 }
 #[tauri::command]
@@ -79,6 +81,7 @@ fn open_link(which: &str) -> Result<(), String> {
     system::open(match which {
         "touchpad" => "ms-settings:devices-touchpad",
         "site" => "https://abanoubnasser.com/AdvancedTrackpad",
+        "me" => "https://abanoubnasser.com/",
         "source" => "https://github.com/abanoubnasser1/advanced-trackpad",
         _ => return Err("Unknown link".into()),
     }, "")
@@ -99,6 +102,24 @@ async fn read_import(app: AppHandle) -> Result<Option<Config>, String> {
     let Some(f) = app.dialog().file().add_filter("JSON", &["json"]).blocking_pick_file() else { return Ok(None) };
     let text = std::fs::read_to_string(f.into_path().map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
     Config::parse(&text).map(Some)
+}
+
+#[tauri::command(async)]
+fn check_update(app: AppHandle) -> update::Status { update::check(&app) }
+#[tauri::command(async)]
+fn install_update(app: AppHandle) -> Result<(), String> { update::install(&app, true) }
+
+#[tauri::command]
+fn setup_info() -> setup::Info { setup::info() }
+#[tauri::command(async)]
+fn setup_install(desktop: bool, startup: bool) -> Result<(), String> { setup::install(Some((desktop, startup)), false) }
+#[tauri::command(async)]
+fn setup_remove(settings: bool) -> Result<(), String> { setup::remove(settings) }
+#[tauri::command]
+fn setup_close(app: AppHandle, open: bool, removed: bool) {
+    if open { let _ = setup::open_installed(); }
+    if removed { setup::delete_self_on_exit() }
+    app.exit(0);
 }
 
 struct Ui { app: AppHandle, shown: Arc<AtomicU64>, last_touch: Mutex<Instant> }
@@ -180,13 +201,37 @@ fn settings(app: &AppHandle) {
     });
 }
 
+/// The setup window, which is also the one that removes the program.
+fn run_setup() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![setup_info, setup_install, setup_remove, setup_close, open_link])
+        .setup(|app| {
+            WebviewWindowBuilder::new(app, "setup", WebviewUrl::App("setup.html".into())).additional_browser_args(BROWSER_ARGS).data_directory(setup::scratch())
+                .title("Advanced Trackpad setup").inner_size(760.0, 500.0).resizable(false).maximizable(false).decorations(false).shadow(true)
+                .background_color(tauri::window::Color(0, 0, 0, 255)).center().build()?;
+            Ok(())
+        })
+        .run(tauri::generate_context!()).expect("The setup window couldn't open");
+}
+
 fn main() {
+    let mode = setup::mode();
+    if mode != setup::Mode::App && setup::arg("--silent") {
+        let r = match mode {
+            setup::Mode::Install => setup::install((!setup::arg("--update")).then_some((true, true)), setup::arg("--open")),
+            _ => setup::remove(false).map(|_| setup::delete_self_on_exit()),
+        };
+        std::process::exit(r.is_err() as i32);
+    }
+    if !setup::has_webview() { return }
+    if mode != setup::Mode::App { return run_setup() }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| settings(app)))
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--quiet"])))
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
-            snapshot, set_config, set_autostart, open_apps, try_action, open_link, pick_program, export_config, read_import
+            snapshot, set_config, set_autostart, open_apps, try_action, open_link, pick_program, export_config, read_import,
+            check_update, install_update
         ])
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
@@ -224,8 +269,13 @@ fn main() {
             let engine = Engine::start(cfg.clone(), ui, wait);
             app.manage(App { cfg, path, pad: Mutex::default(), engine, toggle: toggle_item });
             let _ = ready.send(());
+            app.manage(update::Updates::default());
+            update::start(app.handle().clone());
+            // Setup's "start with Windows" choice.
+            if setup::arg("--startup-on") { let _ = app.autolaunch().enable(); }
+            if setup::arg("--startup-off") { let _ = app.autolaunch().disable(); }
 
-            if first_run || !std::env::args().any(|a| a == "--quiet") { settings(app.handle()) }
+            if !setup::arg("--quiet") || (first_run && !setup::arg("--installed")) { settings(app.handle()) }
             Ok(())
         })
         .build(tauri::generate_context!())

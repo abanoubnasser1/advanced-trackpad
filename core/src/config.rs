@@ -109,6 +109,7 @@ impl Default for Hud {
 #[serde(default)]
 pub struct Config {
     #[serde(default = "yes")] pub enabled: bool,
+    #[serde(default = "yes")] pub auto_update: bool,
     pub language: String,
     pub tuning: Tuning,
     pub hud: Hud,
@@ -128,7 +129,7 @@ impl Default for Config {
             ("edge.right+ctrl", slide(Control::AppVolume)),
             ("corner.tr.double", sys("mute")),
         ].into_iter().map(|(k, v)| (k.to_string(), v)).collect();
-        Config { enabled: true, language: String::new(), tuning: Tuning::default(), hud: Hud::default(), bindings, profiles: vec![] }
+        Config { enabled: true, auto_update: true, language: String::new(), tuning: Tuning::default(), hud: Hud::default(), bindings, profiles: vec![] }
     }
 }
 
