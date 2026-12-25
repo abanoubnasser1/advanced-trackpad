@@ -83,8 +83,18 @@ pub fn install(app: &AppHandle, open: bool) -> Result<(), String> {
     let mut c = std::process::Command::new(file);
     c.args(["--silent", "--update"]);
     if open { c.arg("--open"); }
-    c.spawn().map_err(|e| e.to_string())?;
+    let mut child = c.spawn().map_err(|e| e.to_string())?;
     set(app, Status { state: "installing", ..s });
+    // When it works, setup closes this program before it finishes. Still being here means that it didn't.
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let error = match child.wait().ok().and_then(|c| c.code()) {
+            Some(0) => return,
+            Some(setup::BLOCKED) => format!("(os error {})", setup::BLOCKED),
+            c => format!("Setup stopped ({})", c.unwrap_or(-1)),
+        };
+        set(&app, Status { state: "failed", error, ..Default::default() });
+    });
     Ok(())
 }
 

@@ -123,7 +123,7 @@ const slider = (label, v, min, max, step, path, unit, desc) => `<label class="ro
 const fmt = (v, u) => (u === "%" ? Math.round(v * 100) + "%" : `${v} ${u}`);
 const flip = (label, v, path, desc) => `<div class="row"><span>${t(label)}${desc ? `<small>${t(desc)}</small>` : ""}</span><button class="switch" role="switch" aria-checked="${v}" aria-label="${t(label)}" data-cfgflip="${path}"></button></div>`;
 const line = (label, ctl, desc) => `<div class="row"><span>${t(label)}${desc ? `<small>${t(desc)}</small>` : ""}</span><span class="ctl">${ctl}</span></div>`;
-const upText = () => { const u = S.update; return u.state === "failed" ? t("up_failed") + esc(u.error) : u.state ? t("up_" + u.state, { v: esc(u.version) }) : ""; };
+const upText = () => { const u = S.update; return u.state === "failed" ? (/4551/.test(u.error) ? t("blocked") : t("up_failed") + esc(u.error)) : u.state ? t("up_" + u.state, { v: esc(u.version) }) : ""; };
 const views = {
   gestures,
   feel: () => { const f = cfg.tuning; return `<div class="sheet"><h2>${t("f_edges")}</h2><p class="dim" style="margin:-8px 4px 0">${t("f_edges_d")}</p><div class="card">${EDGES.map((e) => slider(e, f.edge_mm[e], 2, 25, 0.5, "tuning.edge_mm." + e, "mm")).join("")}</div>

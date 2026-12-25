@@ -38,6 +38,11 @@ fn known(id: &GUID) -> Result<PathBuf, String> {
 }
 fn local() -> Result<PathBuf, String> { known(&FOLDERID_LocalAppData) }
 fn dir() -> Result<PathBuf, String> { Ok(local()?.join("Programs").join(NAME)) }
+/// What Windows answers when Smart App Control, or a company's own rules, won't let a program run.
+pub const BLOCKED: i32 = 4551;
+pub fn exit_code(r: &Result<(), String>) -> i32 {
+    match r { Ok(()) => 0, Err(e) if e.contains("os error 4551") => BLOCKED, Err(_) => 1 }
+}
 pub fn installed_exe() -> Result<PathBuf, String> { Ok(dir()?.join(EXE)) }
 /// Downloads and the browser's cache; nothing the user made.
 pub fn cache() -> Result<PathBuf, String> { Ok(local()?.join(ID)) }
@@ -124,6 +129,13 @@ pub fn install(choices: Option<(bool, bool)>, open: bool) -> Result<(), String> 
     // ask about it at every start.
     let bytes = std::fs::read(me).map_err(|e| e.to_string())?;
     std::fs::write(&new, &bytes).map_err(|e| e.to_string())?;
+    // Smart App Control can let the setup file run and still refuse the copy. Finding out before anything is
+    // replaced keeps a working version working.
+    if let Err(e) = Command::new(&new).arg("--probe").current_dir(&dir).status() {
+        let _ = insist(|| std::fs::remove_file(&new));
+        let _ = std::fs::remove_dir(&dir); // only goes if it's empty
+        return Err(e.to_string());
+    }
     stop_running();
     if let Err(e) = insist(|| std::fs::rename(&new, &exe)) {
         let _ = std::fs::remove_file(&new);

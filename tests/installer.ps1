@@ -83,3 +83,26 @@ Start-Sleep 10
 Check 'nothing left running' (-not (App))
 Check 'files and entries are gone' (-not ((Test-Path (Split-Path $exe)) -or (Test-Path $start) -or (Test-Path $un) -or (Get-ItemProperty $run).'Advanced Trackpad'))
 Check 'settings are kept' (Test-Path "$env:APPDATA\com.abanoubnasser.advanced-trackpad\settings.json")
+
+# Smart App Control's refusal, made with a rule of our own: Windows runs the setup file but not the copy it installs.
+Check 'installs again' ((Run $setup '--silent') -eq 0)
+Start-Sleep 5
+$kept = App
+$dir = Split-Path $exe
+$rule = New-CIPolicyRule -FilePathRule "$dir\*.new" -Deny
+Merge-CIPolicy -PolicyPaths "$env:windir\schemas\CodeIntegrity\ExamplePolicies\AllowAll.xml" -Rules $rule -OutputFilePath "$pwd\block.xml" | Out-Null
+$id = Set-CIPolicyIdInfo -FilePath "$pwd\block.xml" -ResetPolicyID -PolicyName 'Block test'
+$id = [regex]::Match("$id", '\{[0-9A-Fa-f-]+\}').Value
+Set-RuleOption -FilePath "$pwd\block.xml" -Option 3 -Delete
+foreach ($o in 6, 11, 16, 18) { Set-RuleOption -FilePath "$pwd\block.xml" -Option $o }
+ConvertFrom-CIPolicy -XmlFilePath "$pwd\block.xml" -BinaryFilePath "$pwd\$id.cip" | Out-Null
+CiTool --update-policy "$pwd\$id.cip" -json | Out-Null
+Start-Sleep 5
+try {
+  Check 'a blocked update says so' ((Run $setup '--silent --update') -eq 4551)
+  Check 'and leaves the running version alone' ((App).Id -eq $kept.Id -and -not (Test-Path "$dir\*.new"))
+  $null = Run $exe '--uninstall --silent'
+  Start-Sleep 10
+  Check 'a blocked install says so' ((Run $setup '--silent') -eq 4551)
+  Check 'and leaves nothing behind' (-not ((Test-Path $dir) -or (Test-Path $start) -or (Test-Path $desk) -or (Test-Path $un) -or (Get-ItemProperty $run).'Advanced Trackpad'))
+} finally { CiTool --remove-policy $id -json | Out-Null }

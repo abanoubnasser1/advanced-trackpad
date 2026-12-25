@@ -19,7 +19,7 @@ Turns the edges and corners of a Windows touchpad into controls. Slide the right
 
 ## Requirements
 
-A laptop with 64-bit Windows 10 or 11, from any maker. The touchpad has to be the kind that tells Windows where each finger is, which Microsoft calls a [Precision Touchpad](https://support.microsoft.com/windows/touch-gestures-for-windows-a9d28305-4818-a5df-4e2b-e5590f850741). Most laptops from the last several years have one. If yours doesn't, the app says so; a newer touchpad driver from the laptop's maker may fix it. The installer isn't code-signed, so Windows may show a SmartScreen warning.
+A laptop with 64-bit Windows 10 or 11, from any maker. The touchpad has to be the kind that tells Windows where each finger is, which Microsoft calls a [Precision Touchpad](https://support.microsoft.com/windows/touch-gestures-for-windows-a9d28305-4818-a5df-4e2b-e5590f850741). Most laptops from the last several years have one. If yours doesn't, the app says so; a newer touchpad driver from the laptop's maker may fix it. The installer isn't code-signed, so Windows may show a SmartScreen warning or, with Smart App Control on, refuse to run it.
 
 ## Good to know
 
