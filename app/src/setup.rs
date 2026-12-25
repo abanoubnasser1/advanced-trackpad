@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
 use windows::core::{Interface, GUID, HSTRING, PCWSTR};
-use windows::Win32::Foundation::HANDLE;
+use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, HANDLE};
 use windows::Win32::System::Com::*;
 use windows::Win32::System::Registry::*;
 use windows::Win32::UI::Shell::*;
@@ -15,7 +15,6 @@ const NAME: &str = "Advanced Trackpad";
 const EXE: &str = "advanced-trackpad.exe";
 pub const ID: &str = "com.abanoubnasser.advanced-trackpad";
 const UNINSTALL: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Advanced Trackpad";
-// Where tauri-plugin-autostart keeps "start with Windows".
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const RUN_APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
 const NO_WINDOW: u32 = 0x0800_0000;
@@ -60,6 +59,20 @@ fn read(key: &str, name: &str) -> Option<String> {
     Some(String::from_utf16_lossy(&b[..(n as usize / 2).saturating_sub(1)]))
 }
 
+/// Starting with Windows, for this user only. Task Manager can switch the entry off without removing it.
+pub fn startup() -> bool {
+    let mut b = [0u8; 12];
+    let mut n = b.len() as u32;
+    let known = unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN_APPROVED), &HSTRING::from(NAME), RRF_RT_REG_BINARY, None, Some(b.as_mut_ptr() as _), Some(&mut n)) }.is_ok();
+    read(RUN, NAME).is_some() && !(known && b[0] & 1 == 1)
+}
+pub fn set_startup(on: bool) -> Result<(), String> {
+    unsafe { let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN_APPROVED), &HSTRING::from(NAME)); }
+    if on { return write(RUN, NAME, &format!("\"{}\" --quiet", installed_exe()?.display())) }
+    let r = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(RUN), &HSTRING::from(NAME)) };
+    if r == ERROR_FILE_NOT_FOUND { Ok(()) } else { r.ok().map_err(|e| e.message()) }
+}
+
 fn shortcut(at: &Path, target: &Path) -> Result<(), String> {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
@@ -97,7 +110,7 @@ pub fn info() -> Info {
     let fresh = installed.is_none();
     Info {
         remove: mode() == Mode::Remove, version: env!("CARGO_PKG_VERSION"), installed,
-        desktop: fresh || link(&FOLDERID_Desktop).is_ok_and(|p| p.exists()), startup: fresh || read(RUN, NAME).is_some(),
+        desktop: fresh || link(&FOLDERID_Desktop).is_ok_and(|p| p.exists()), startup: fresh || startup(),
     }
 }
 
@@ -128,11 +141,11 @@ pub fn install(choices: Option<(bool, bool)>, open: bool) -> Result<(), String> 
     write_number(UNINSTALL, "NoRepair", 1)?;
     let mut args = vec!["--installed"];
     if !open { args.push("--quiet") }
-    if let Some((desktop, startup)) = choices {
+    if let Some((desktop, with_windows)) = choices {
         shortcut(&link(&FOLDERID_Programs)?, &exe)?;
         let icon = link(&FOLDERID_Desktop)?;
         if desktop { shortcut(&icon, &exe)? } else { let _ = std::fs::remove_file(icon); }
-        args.push(if startup { "--startup-on" } else { "--startup-off" });
+        set_startup(with_windows)?;
     }
     start(&args)
 }
@@ -142,10 +155,8 @@ pub fn open_installed() -> Result<(), String> { start(&[]) }
 pub fn remove(settings: bool) -> Result<(), String> {
     stop_running();
     for f in [&FOLDERID_Programs, &FOLDERID_Desktop] { let _ = std::fs::remove_file(link(f)?); }
-    unsafe {
-        for k in [RUN, RUN_APPROVED] { let _ = RegDeleteKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(k), &HSTRING::from(NAME)); }
-        let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(UNINSTALL));
-    }
+    let _ = set_startup(false);
+    unsafe { let _ = RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(UNINSTALL)); }
     let c = cache()?;
     if c.exists() { let _ = insist(|| std::fs::remove_dir_all(&c)); }
     if settings {
