@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced Trackpad</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><b>Advanced Trackpad</b></div>
+  <nav class="tabs" id="tabs" data-glass="16,34,3"></nav>
+  <div class="state"><span id="status" role="status"></span><button class="switch" id="enabled" role="switch"></button></div>
+</header>
+<main id="view"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script src="strings.js"></script>
+<script src="backend.js"></script>
+<script src="glass.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{ "identifier": "default", "windows": ["settings", "hud"], "permissions": ["core:default"] }
