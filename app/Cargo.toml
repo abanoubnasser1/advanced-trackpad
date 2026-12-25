@@ -1,0 +1,27 @@
+[package]
+name = "advanced-trackpad"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Turns the edges and corners of a Windows touchpad into controls"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+trackpad-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+
+[target.'cfg(windows)'.dependencies]
+wmi = "0.18"
+windows = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Devices_HumanInterfaceDevice", "Win32_Devices_Display", "Win32_Graphics_Gdi",
+  "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Power", "Win32_System_Shutdown",
+  "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_LibraryLoader",
+  "Win32_UI_Input", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }

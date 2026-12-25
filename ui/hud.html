@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Advanced Trackpad overlay</title>
+<style>
+@font-face{font-family:"Lama Sans";src:url(fonts/lama-light.woff2) format("woff2");ascent-override:80.5%;descent-override:20.5%;font-weight:300}
+@font-face{font-family:"Lama Sans";src:url(fonts/lama-regular.woff2) format("woff2");ascent-override:80.5%;descent-override:20.5%;font-weight:400}
+@font-face{font-family:"Lama Sans";src:url(fonts/lama-medium.woff2) format("woff2");ascent-override:80.5%;descent-override:20.5%;font-weight:500}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden}
+body{display:grid;place-items:center;font:400 4.8vw/1.2 "Lama Sans","Segoe UI",sans-serif;color:#f3f5f6}
+#h{--a:#fff;width:88vw;min-height:62vh;box-sizing:border-box;display:flex;align-items:center;gap:4.4vw;padding:0 7.5vw;border-radius:20vw;background:radial-gradient(80% 120% at 35% 130%,#4560d8,transparent 75%),radial-gradient(60% 120% at 95% 130%,#5a4fa6,transparent 75%),#141b42f2;box-shadow:0 2vw 4vw #0007,inset 0 0 0 1px #aab6ff40,inset 0 1px 0 #ccd4ff99,inset 0 -1px 0 #aab6ff80}
+svg{width:9vw;height:9vw;flex:none;color:var(--a)}
+#m{flex:1;min-width:0}#n{display:flex;justify-content:space-between;gap:3vw}#n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#n b{font-weight:400;font-variant-numeric:tabular-nums}#b{height:2.4vw;border-radius:2vw;background:#ffffff2b;margin-top:2.2vw;overflow:hidden}#b i{display:block;height:100%;width:100%;transform-origin:left;background:var(--bar,linear-gradient(90deg,#6f8cff,#eef0ff));border-radius:inherit}
+.err #n span{white-space:normal;font-size:.86em;font-weight:500}
+</style></head>
+<body><div id="h"><span id="i"></span><div id="m"><div id="n"><span></span><b></b></div><div id="b"><i></i></div></div></div>
+<script src="strings.js"></script><script src="backend.js"></script><script src="hud.js"></script></body></html>
