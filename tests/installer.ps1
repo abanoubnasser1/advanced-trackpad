@@ -17,9 +17,16 @@ function Shot($name) {
   [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size); $i.Save("$pwd\$name.png")
 }
 
+$clock = [Diagnostics.Stopwatch]::StartNew()
 $w = Start-Process $setup -PassThru
+# It only shows once its page has drawn itself, so this also proves the page works.
 Check 'the setup window opens' (Titled 'Advanced Trackpad setup')
+"     after $([int]$clock.Elapsed.TotalSeconds) seconds"
 Shot 'setup'
+$pic = [System.Drawing.Bitmap]::FromFile("$pwd\setup.png"); $lit = 0
+for ($x = $pic.Width / 2 - 200; $x -lt $pic.Width / 2 + 200; $x += 4) { for ($y = $pic.Height / 2 - 200; $y -lt $pic.Height / 2 + 200; $y += 4) { $c = $pic.GetPixel($x, $y); if ($c.B -gt 90) { $lit++ } } }
+$pic.Dispose()
+Check "the setup window isn't blank ($lit)" ($lit -gt 500)
 Stop-Process $w
 
 Check 'silent install succeeds' ((Run $setup '--silent') -eq 0)
