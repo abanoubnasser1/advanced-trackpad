@@ -1,7 +1,8 @@
 // Every word in the app, English then Arabic.
 const STRINGS = {
   tab_gestures: ["Gestures", "الحركات"], tab_feel: ["Feel", "الإحساس"], tab_overlay: ["Overlay", "المؤشر"], tab_general: ["General", "عام"],
-  ready: ["Ready", "شغال"], paused: ["Paused", "متوقف"], nopad: ["No Precision Touchpad found", "مفيش تاتش باد متوافق"],
+  ready: ["Ready", "شغال"], paused: ["Paused", "متوقف"], nopad: ["Touchpad not supported", "التاتش باد مش مدعوم"],
+  nopad_why: ["Your touchpad isn't telling Windows where your fingers are. Try updating its driver from your laptop maker's website, then restart the PC.", "التاتش باد بتاعك مش بيقول لويندوز صوابعك فين. جرّب تحدّث تعريفه من موقع الشركة اللي عاملة اللابتوب، وبعدين أعد تشغيل الجهاز."],
   win_minimize: ["Minimize", "تصغير"], win_close: ["Close", "اقفل"],
   enable: ["Turn gestures on or off", "تشغيل أو إيقاف الحركات"],
   all_apps: ["All apps", "كل البرامج"], add_app: ["Add app", "ضيف برنامج"], edit_app: ["Edit", "تعديل"],
