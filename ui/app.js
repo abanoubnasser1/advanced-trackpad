@@ -123,6 +123,7 @@ const slider = (label, v, min, max, step, path, unit, desc) => `<label class="ro
 const fmt = (v, u) => (u === "%" ? Math.round(v * 100) + "%" : `${v} ${u}`);
 const flip = (label, v, path, desc) => `<div class="row"><span>${t(label)}${desc ? `<small>${t(desc)}</small>` : ""}</span><button class="switch" role="switch" aria-checked="${v}" aria-label="${t(label)}" data-cfgflip="${path}"></button></div>`;
 const line = (label, ctl, desc) => `<div class="row"><span>${t(label)}${desc ? `<small>${t(desc)}</small>` : ""}</span><span class="ctl">${ctl}</span></div>`;
+const upText = () => { const u = S.update; return u.state === "failed" ? t("up_failed") + esc(u.error) : u.state ? t("up_" + u.state, { v: esc(u.version) }) : ""; };
 const views = {
   gestures,
   feel: () => { const f = cfg.tuning; return `<div class="sheet"><h2>${t("f_edges")}</h2><p class="dim" style="margin:-8px 4px 0">${t("f_edges_d")}</p><div class="card">${EDGES.map((e) => slider(e, f.edge_mm[e], 2, 25, 0.5, "tuning.edge_mm." + e, "mm")).join("")}</div>
@@ -135,6 +136,7 @@ const views = {
     <div class="row"><span>${t("startup")}</span><button class="switch" role="switch" aria-checked="${S.autostart}" aria-label="${t("startup")}" data-go="autostart"></button></div>
     ${line("touchset", `<button class="btn" data-link="touchpad">${t("open")}</button>`)}</div>
     <div class="card">${line("backup", `<button class="btn" data-go="export">${t("exp")}</button><button class="btn" data-go="import">${t("imp")}</button>`, "backup_d")}${line("reset", `<button class="btn" data-go="reset">${t("reset_b")}</button>`, "reset_d")}</div>
+    <div class="card">${flip("up_auto", cfg.auto_update, "auto_update", "up_auto_d")}<div class="row"><span>${t("up")}<small id="upstate" role="status">${upText()}</small></span><span class="ctl">${S.update.state === "ready" ? `<button class="btn main" data-go="upinstall">${t("up_install")}</button>` : `<button class="btn" data-go="upcheck" ${["checking", "installing"].includes(S.update.state) ? "disabled" : ""}>${t("up_check")}</button>`}</span></div></div>
     <div class="card">${line("about", `<span class="dim">${esc(S.version)}</span><button class="btn" data-link="source">${t("source")}</button>`)}</div></div>`,
 };
 
@@ -196,6 +198,8 @@ function runnable(c) {
 }
 const go = {
   addapp: () => editProfile(-1), editapp: () => editProfile(profile), inherit: () => put(null),
+  upcheck: async () => { S.update = { state: "checking" }; render(); S.update = await backend.call("check_update"); render(); },
+  upinstall: async () => { try { await backend.call("install_update"); } catch (e) { toast(t("failed") + e); } },
   try: () => { backend.call("try_action", { action: get(key()).action }); toast(t("try_toast")); },
   autostart: async () => { try { await backend.call("set_autostart", { on: !S.autostart }); S.autostart = !S.autostart; render(); } catch (e) { toast(t("failed") + e); } },
   export: async () => { try { if (await backend.call("export_config")) toast(t("exported")); } catch (e) { toast(t("failed") + e); } },
@@ -284,6 +288,7 @@ backend.on("touch", (fs) => {
 });
 backend.on("gesture", (k) => { const p = k.split("."), el = $(`.pad [data-sel="${p.slice(0, 2).join(".")}"]`) || $(`[data-sel="${k}"]`); if (el) { el.classList.add("fired"); setTimeout(() => el.classList.remove("fired"), 450); } });
 backend.on("pad", (p) => { S.pad = p; if (tab === "gestures") render(); else status(); });
+backend.on("update", (u) => { S.update = u; if (tab === "general") render(); });
 backend.on("config", (c) => { if (c.enabled !== cfg.enabled) { cfg.enabled = c.enabled; status(); } });
 
 addEventListener("blur", () => document.body.classList.add("idle"));

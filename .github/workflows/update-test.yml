@@ -1,0 +1,34 @@
+# Installs an old version and waits for it to update itself from the newest release. Run by hand after releasing.
+name: Update test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - shell: bash
+        run: sed -i 's/^version = "[^"]*"/version = "0.0.1"/' app/Cargo.toml
+      - run: npx --yes @tauri-apps/cli@2 build --no-bundle
+        working-directory: app
+      - shell: pwsh
+        run: |
+          Copy-Item target\release\advanced-trackpad.exe old-setup.exe
+          $p = Start-Process .\old-setup.exe '--silent' -PassThru; $null = $p.Handle; $p.WaitForExit(60000)
+          if ($p.ExitCode) { throw 'Install failed' }
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Advanced Trackpad'
+          if ((Get-ItemProperty $key).DisplayVersion -ne '0.0.1') { throw 'The old version is not installed' }
+          foreach ($i in 1..100) {
+            Start-Sleep 15
+            $v = (Get-ItemProperty $key).DisplayVersion
+            if ($v -ne '0.0.1') {
+              Start-Sleep 8
+              if (-not (Get-Process advanced-trackpad -ErrorAction SilentlyContinue)) { throw "Updated to $v but it isn't running" }
+              "Updated itself from 0.0.1 to $v after about $($i * 15) seconds"; exit 0
+            }
+          }
+          throw 'It never updated'
