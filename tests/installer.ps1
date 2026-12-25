@@ -90,7 +90,7 @@ $r = [int[]]::new(4); $null = [U.W]::GetClientRect($h, $r); $mid = [int]($r[2] /
 Click $h 550 33
 $json = "$env:APPDATA\com.abanoubnasser.advanced-trackpad\settings.json"
 $bad = @()
-foreach ($to in @(163, 0.4), @(123, 0.6), @(203, 0.2), @(163, 0.4)) {
+foreach ($to in @(163, 0.4), @(203, 0.6), @(123, 0.2), @(163, 0.4)) {
   Click $h ($mid - $to[0]) 292 0
   $up = Overlay $true; $gone = Overlay $false; $clear = (Get-Content $json -Raw | ConvertFrom-Json).hud.transparency
   $line = "transparency $($to[1]): saved $clear, overlay shown $up, gone $gone"; "     $line"
