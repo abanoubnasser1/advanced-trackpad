@@ -4,7 +4,7 @@
 
 Turns the edges and corners of a Windows touchpad into controls. Slide the right edge for volume, the left for brightness, the top to seek and the bottom to skip a track, then change any of it.
 
-[Download](https://github.com/abanoubnasser1/advanced-trackpad/releases/latest) · [Website](https://abanoubnasser.com/advanced-trackpad)
+[Download](https://github.com/abanoubnasser1/advanced-trackpad/releases/latest) · [Website](https://abanoubnasser.com/AdvancedTrackpad)
 
 ## What it does
 

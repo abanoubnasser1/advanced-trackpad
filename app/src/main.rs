@@ -78,7 +78,7 @@ fn try_action(s: State<App>, action: Action) { s.engine.test(action) }
 fn open_link(which: &str) -> Result<(), String> {
     system::open(match which {
         "touchpad" => "ms-settings:devices-touchpad",
-        "site" => "https://abanoubnasser.com/advanced-trackpad",
+        "site" => "https://abanoubnasser.com/AdvancedTrackpad",
         "source" => "https://github.com/abanoubnasser1/advanced-trackpad",
         _ => return Err("Unknown link".into()),
     }, "")
