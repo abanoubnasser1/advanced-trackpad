@@ -84,8 +84,10 @@ foreach ($n in 1, 2) {
   Check "and goes away by itself ($n)" (Overlay $false)
 }
 # Changing how it looks shows it straight away. Halfway along the transparency slider:
-Click $h 515 33
-Click $h 377 292 0
+# (These two sit at a fixed distance from the middle, and a small screen makes the window narrower.)
+$r = [int[]]::new(4); $null = [U.W]::GetClientRect($h, $r); $mid = [int]($r[2] / 2)
+Click $h ($mid - 25) 33
+Click $h ($mid - 163) 292 0
 Check 'changing the transparency shows the overlay' (Overlay $true)
 Check 'and it goes away again' (Overlay $false)
 $clear = (Get-Content "$env:APPDATA\com.abanoubnasser.advanced-trackpad\settings.json" -Raw | ConvertFrom-Json).hud.transparency
