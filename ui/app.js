@@ -158,6 +158,7 @@ function status() {
   s.textContent = t(bad ? "nopad" : cfg.enabled ? "ready" : "paused");
   $("#enabled").setAttribute("aria-checked", cfg.enabled);
   $("#enabled").setAttribute("aria-label", t("enable"));
+  for (const b of document.querySelectorAll("[data-window]")) b.setAttribute("aria-label", t("win_" + b.dataset.window));
 }
 
 /* ---------- Dialogs ---------- */
@@ -219,6 +220,7 @@ document.addEventListener("click", async (ev) => {
   const el = ev.target.closest("button");
   if (!el || dlg.contains(el)) return;
   const d = el.dataset;
+  if (el.dataset.window) return window.__TAURI__?.window.getCurrentWindow()[el.dataset.window]();
   if (el.id === "enabled") { cfg.enabled = !cfg.enabled; save(); return status(); }
   if (d.tab) { tab = d.tab; render(); return $(`[data-tab=${tab}]`).focus(); }
   if (d.sel) { sel = /^corner\.\w+$/.test(d.sel) ? `${d.sel}.${["double", "tap", "hold"].find((k) => bindingName(get(withLayer(`${d.sel}.${k}`)))) || "double"}` : d.sel; return render(); }
@@ -295,3 +297,5 @@ addEventListener("blur", () => document.body.classList.add("idle"));
 addEventListener("focus", () => document.body.classList.remove("idle"));
 
 backend.call("snapshot").then((s) => { S = s; cfg = structuredClone(s.config); setLang(cfg.language); render(); });
+// On the website the window has no buttons of its own: there is nothing there to close.
+document.documentElement.classList.toggle("embedded", self !== top);

@@ -8,10 +8,11 @@
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<header class="top">
+<header class="top" data-tauri-drag-region="deep">
   <div class="brand"><span class="mark" aria-hidden="true"></span><b>Advanced Trackpad</b></div>
   <nav class="tabs" id="tabs" data-glass="16,34,3"></nav>
   <div class="state"><span id="status" role="status"></span><button class="switch" id="enabled" role="switch"></button></div>
+  <div class="win"><button data-window="minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button><button data-window="close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button></div>
 </header>
 <main id="view"></main>
 <div id="toast" role="status" aria-live="polite"></div>

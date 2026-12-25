@@ -196,7 +196,8 @@ fn settings(app: &AppHandle) {
     std::thread::spawn(move || {
         let _ = WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App("index.html".into()))
             .additional_browser_args(BROWSER_ARGS)
-            .title("Advanced Trackpad").inner_size(1080.0, 720.0).min_inner_size(860.0, 600.0).center().build();
+            .title("Advanced Trackpad").inner_size(1080.0, 720.0).min_inner_size(940.0, 600.0)
+            .decorations(false).shadow(true).background_color(tauri::window::Color(0, 0, 0, 255)).center().build();
     });
 }
 

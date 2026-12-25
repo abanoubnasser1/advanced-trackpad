@@ -25,6 +25,11 @@ header.top{display:flex;align-items:center;gap:20px;padding:12px 18px;position:r
 .switch{width:42px;height:24px;border-radius:12px;background:#8f9dff40;position:relative;flex:none;transition:background .15s}
 .switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
 .switch[aria-checked=true]{background:var(--g);box-shadow:inset 0 0 0 1px #6f8cff}.switch[aria-checked=true]::after{inset-inline-start:21px}
+.win{display:flex;gap:4px;direction:ltr;margin-left:-6px}.win button{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;color:var(--dim)}.win button:hover{background:var(--glass2);color:#fff}
+.win svg{width:11px;fill:none;stroke:currentColor;stroke-width:1.4}.embedded .win{display:none}
+/* Where Windows keeps them, in Arabic too. */
+[dir=rtl] .win{order:-1}
+@media(max-width:1000px){.brand b{display:none}}
 main{flex:1;min-height:0;overflow:auto;padding:18px}
 .gest{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px;height:100%}
 .stage{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}

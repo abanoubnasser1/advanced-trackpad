@@ -2,6 +2,7 @@
 const STRINGS = {
   tab_gestures: ["Gestures", "الحركات"], tab_feel: ["Feel", "الإحساس"], tab_overlay: ["Overlay", "المؤشر"], tab_general: ["General", "عام"],
   ready: ["Ready", "شغال"], paused: ["Paused", "متوقف"], nopad: ["No Precision Touchpad found", "مفيش تاتش باد متوافق"],
+  win_minimize: ["Minimize", "تصغير"], win_close: ["Close", "اقفل"],
   enable: ["Turn gestures on or off", "تشغيل أو إيقاف الحركات"],
   all_apps: ["All apps", "كل البرامج"], add_app: ["Add app", "ضيف برنامج"], edit_app: ["Edit", "تعديل"],
   held: ["While holding", "وإنت دايس على"], nothing_held: ["Nothing", "ولا زرار"],
