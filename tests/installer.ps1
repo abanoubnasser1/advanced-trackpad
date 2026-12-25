@@ -56,6 +56,26 @@ Check 'starting with Windows opens no window' ((App) -and (App).MainWindowTitle 
 Start-Process $exe
 Check 'the settings window opens' (Titled 'Advanced Trackpad')
 Shot 'settings'
+Add-Type -Namespace U -Name W -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, int[] r);
+[DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, int[] p);
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e);
+'@
+# Clicks inside the window, measured from its top right corner.
+function Click($h, $right, $down) {
+  $r = [int[]]::new(4); $p = [int[]]::new(2); $null = [U.W]::GetClientRect($h, $r); $null = [U.W]::ClientToScreen($h, $p)
+  $null = [U.W]::SetCursorPos($p[0] + $r[2] - $right, $p[1] + $down); Start-Sleep -Milliseconds 300
+  [U.W]::mouse_event(2, 0, 0, 0, 0); [U.W]::mouse_event(4, 0, 0, 0, 0); Start-Sleep 2
+}
+$h = (Titled 'Advanced Trackpad').MainWindowHandle
+Click $h 73 32
+Check 'its own minimize button works' ([U.W]::IsIconic($h))
+Start-Process $exe; Start-Sleep 3
+Check 'opening it again brings it back' (-not [U.W]::IsIconic($h))
+Click $h 35 32
+Check 'its own close button closes the window, not the program' ((App) -and (App).MainWindowTitle -ne 'Advanced Trackpad')
 Check 'still one copy running' (@(Get-Process advanced-trackpad | Where-Object Path -eq $exe).Count -eq 1)
 
 Check 'silent removal succeeds' ((Run $exe '--uninstall --silent') -eq 0)
