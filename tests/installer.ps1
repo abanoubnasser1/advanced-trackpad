@@ -40,6 +40,12 @@ $two = App
 Check 'the new copy took over' ($two -and $two.Id -ne $one.Id)
 Check 'an icon the person deleted stays deleted' (-not (Test-Path $desk))
 
+Stop-Process $two -Force
+Start-Sleep 2
+Start-Process $exe '--quiet'
+Start-Sleep 8
+Check 'starting with Windows opens no window' ((App) -and (App).MainWindowTitle -ne 'Advanced Trackpad')
+
 Start-Process $exe
 Check 'the settings window opens' (Titled 'Advanced Trackpad')
 Shot 'settings'

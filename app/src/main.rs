@@ -234,6 +234,8 @@ fn main() {
             let path = dir.join("settings.json");
             let first_run = !path.exists();
             let cfg = Arc::new(RwLock::new(load(&path)));
+            // Saved right away, or every quiet start would look like the first one and open the settings.
+            if first_run { let _ = save(&path, &cfg.read().unwrap()); }
 
             let toggle_item = CheckMenuItem::with_id(app, "toggle", "Enabled", true, cfg.read().unwrap().enabled, None::<&str>)?;
             let menu = Menu::with_items(app, &[

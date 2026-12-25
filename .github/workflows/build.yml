@@ -52,7 +52,9 @@ jobs:
           Get-ChildItem *.png | ForEach-Object {
             $m = New-Object System.IO.MemoryStream
             [System.Drawing.Image]::FromFile($_.FullName).Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg)
-            "SHOT $($_.BaseName) $([Convert]::ToBase64String($m.ToArray()))"
+            # In short lines: the log drops very long ones.
+            $t = [Convert]::ToBase64String($m.ToArray()); "$($_.BaseName): $($t.Length)"
+            for ($i = 0; $i -lt $t.Length; $i += 4000) { "SHOT $($_.BaseName) $($t.Substring($i, [Math]::Min(4000, $t.Length - $i)))" }
           }
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
