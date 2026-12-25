@@ -87,11 +87,15 @@ foreach ($n in 1, 2) {
 # (These two sit at a fixed distance from the middle, and a small screen makes the window narrower.)
 $r = [int[]]::new(4); $null = [U.W]::GetClientRect($h, $r); $mid = [int]($r[2] / 2)
 Click $h ($mid - 25) 33
-Click $h ($mid - 163) 292 0
-Check 'changing the transparency shows the overlay' (Overlay $true)
-Check 'and it goes away again' (Overlay $false)
-$clear = (Get-Content "$env:APPDATA\com.abanoubnasser.advanced-trackpad\settings.json" -Raw | ConvertFrom-Json).hud.transparency
-Check "the transparency is saved ($clear)" ($clear -gt 0.3 -and $clear -lt 0.5)
+$json = "$env:APPDATA\com.abanoubnasser.advanced-trackpad\settings.json"
+$bad = @()
+foreach ($to in @(163, 0.4), @(123, 0.6), @(203, 0.2), @(163, 0.4)) {
+  Click $h ($mid - $to[0]) 292 0
+  $up = Overlay $true; $gone = Overlay $false; $clear = (Get-Content $json -Raw | ConvertFrom-Json).hud.transparency
+  $line = "transparency $($to[1]): saved $clear, overlay shown $up, gone $gone"; "     $line"
+  if (-not $up -or -not $gone -or [Math]::Abs($clear - $to[1]) -gt 0.08) { $bad += $line; Shot "overlay$($bad.Count)" }
+}
+Check "changing the transparency saves it and shows the overlay ($($bad -join '; '))" (-not $bad)
 Click $h 73 32
 Check 'its own minimize button works' ([U.W]::IsIconic($h))
 Start-Process $exe; Start-Sleep 3
