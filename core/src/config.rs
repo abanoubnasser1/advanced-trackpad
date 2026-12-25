@@ -98,10 +98,10 @@ impl Default for Tuning {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
-pub struct Hud { pub show: bool, pub position: String, pub scale: f32, pub accent: String, pub tick: f32 }
+pub struct Hud { pub show: bool, pub position: String, pub scale: f32, pub accent: String, pub tick: f32, /** 0 is solid. */ pub transparency: f32 }
 impl Default for Hud {
     fn default() -> Self {
-        Hud { show: true, position: "bottom".into(), scale: 1.0, accent: "#ffffff".into(), tick: 0.0 }
+        Hud { show: true, position: "bottom".into(), scale: 1.0, accent: "#ffffff".into(), tick: 0.0, transparency: 0.0 }
     }
 }
 
@@ -183,6 +183,8 @@ impl Config {
         t.hold_ms = t.hold_ms.clamp(300, 2000);
         self.hud.scale = fix(self.hud.scale, 0.6, 2.0, 1.0);
         self.hud.tick = fix(self.hud.tick, 0.0, 1.0, 0.0);
+        // Never let it vanish completely.
+        self.hud.transparency = fix(self.hud.transparency, 0.0, 0.8, 0.0);
         let maps = std::iter::once(&mut self.bindings).chain(self.profiles.iter_mut().map(|p| &mut p.bindings));
         for b in maps.flat_map(|m| m.values_mut()) {
             match b {
@@ -235,7 +237,7 @@ mod tests {
     }
     #[test]
     fn bad_numbers_are_clamped() {
-        let c = Config::parse(r#"{"tuning":{"corner_mm":900,"edge_mm":{"left":-4}},"hud":{"scale":0}}"#).unwrap();
-        assert_eq!((c.tuning.corner_mm, c.tuning.edge_mm["left"], c.tuning.edge_mm["top"], c.hud.scale), (35.0, 2.0, 7.0, 0.6));
+        let c = Config::parse(r#"{"tuning":{"corner_mm":900,"edge_mm":{"left":-4}},"hud":{"scale":0,"transparency":1}}"#).unwrap();
+        assert_eq!((c.tuning.corner_mm, c.tuning.edge_mm["left"], c.tuning.edge_mm["top"], c.hud.scale, c.hud.transparency), (35.0, 2.0, 7.0, 0.6, 0.8));
     }
 }

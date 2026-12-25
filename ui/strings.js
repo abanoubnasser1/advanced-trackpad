@@ -43,7 +43,7 @@ const STRINGS = {
   corner: ["Corner size", "حجم الأركان"], activate: ["Travel before a slide starts", "المسافة قبل ما السحب يبدأ"], activate_d: ["Raise it if slides start by accident", "زوّدها لو السحب بيشتغل بالغلط"],
   dtap: ["Double-tap time", "وقت اللمستين"], holdt: ["Hold time", "وقت الضغطة الطويلة"], freeze: ["Hold the pointer still", "ثبّت الماوس"], freeze_d: ["It waits where you left it while you slide", "بيفضل مكانه وإنت بتسحب"],
   h_show: ["Show the overlay", "أظهر المؤشر"], h_pos: ["Position", "المكان"], p_top: ["Top", "فوق"], p_bottom: ["Bottom", "تحت"], p_left: ["Left", "شمال"], p_right: ["Right", "يمين"], p_center: ["Center", "النص"],
-  h_size: ["Size", "الحجم"], h_accent: ["Color", "اللون"], h_tick: ["Tick sound", "صوت التكة"], h_tick_d: ["A quiet click for every step", "تكة خفيفة مع كل خطوة"],
+  h_size: ["Size", "الحجم"], h_clear: ["Transparency", "الشفافية"], h_accent: ["Color", "اللون"], h_tick: ["Tick sound", "صوت التكة"], h_tick_d: ["A quiet click for every step", "تكة خفيفة مع كل خطوة"],
   lang: ["Language", "اللغة"], startup: ["Start with Windows", "يشتغل مع ويندوز"], touchset: ["Windows touchpad settings", "إعدادات التاتش باد في ويندوز"], open: ["Open", "افتح"],
   backup: ["Settings file", "ملف الإعدادات"], backup_d: ["Move your setup to another PC", "انقل إعداداتك لجهاز تاني"], exp: ["Export", "تصدير"], imp: ["Import", "استيراد"], exported: ["Settings exported", "الإعدادات اتصدّرت"],
   reset: ["Start over", "ابدأ من الأول"], reset_d: ["Puts every setting back to how it came", "بيرجّع كل الإعدادات زي أول مرة"], reset_b: ["Reset", "رجّع"],

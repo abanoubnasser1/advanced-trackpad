@@ -1,6 +1,6 @@
 const $ = (s) => document.querySelector(s);
-let hud = { accent: "#ffffff", tick: 0 }, audio, lastStep;
-const use = (c) => { hud = c.hud; setLang(c.language); const own = hud.accent !== "#ffffff"; $("#h").style.setProperty("--a", hud.accent); $("#h").style.setProperty("--bar", own ? hud.accent : ""); };
+let hud = { accent: "#ffffff", tick: 0 }, audio, lastStep, lastTick;
+const use = (c) => { hud = c.hud; $("#h").style.setProperty("--o", 1 - (hud.transparency || 0)); setLang(c.language); const own = hud.accent !== "#ffffff"; $("#h").style.setProperty("--a", hud.accent); $("#h").style.setProperty("--bar", own ? hud.accent : ""); };
 function tick() {
   if (!hud.tick) return;
   audio ||= new AudioContext();
@@ -19,6 +19,7 @@ function show(h) {
     // Scrolling shows its own result; an overlay on every notch would only be in the way.
     ic = h.control; name = t(h.control === "tracks" ? (h.dir > 0 ? "s_next" : "s_previous") : h.control === "undo" ? (h.dir > 0 ? "s_redo" : "s_undo") : "c_" + h.control); val = h.control === "undo" || h.control === "tracks" ? "" : h.dir > 0 ? "+" : "−"; tick();
   } else if (h.kind === "toggle") { ic = { sound: h.on ? "volume" : "muted", mic: "mic_volume", pin: "pin" }[h.name]; name = t("t_" + h.name); val = t(h.on ? "on" : "off"); tick(); }
+  else if (h.kind === "preview") { ic = "volume"; name = t("tab_overlay"); bar = 0.6; if (lastTick !== hud.tick) tick(); lastTick = hud.tick; }
   else { ic = "alert"; name = h.text; }
   $("#h").className = h.kind === "error" ? "err" : "";
   $("#i").innerHTML = icon(ic); $("#n span").textContent = name; $("#n b").textContent = val;
@@ -26,4 +27,4 @@ function show(h) {
 }
 backend.on("hud", show);
 backend.on("config", use);
-backend.call("snapshot").then((s) => use(s.config));
+backend.call("snapshot").then((s) => { use(s.config); lastTick = hud.tick; });
